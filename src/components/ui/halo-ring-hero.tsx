@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import * as THREE from "three"
 
 /**
@@ -21,7 +22,12 @@ import * as THREE from "three"
 const SITE = "https://kedhar-components.pages.dev/halo-ring-hero/"
 
 export type HaloRingStat = { value: number; decimals?: number; suffix?: string; label: string }
-export type HaloRingWord = { text: string; underline?: boolean }
+/** Hover preview for a headline word: a featured card (image/clip + a
+ *  "■ WORLD / caption" line) or, for "talk to my AI", the dark ask card. */
+export type HaloRingPreview =
+  | { kind: "card"; world: string; image: string; video?: string | null; views?: string | null; caption: string }
+  | { kind: "ai"; ask: string; meta: string }
+export type HaloRingWord = { text: string; underline?: boolean; color?: string; fillText?: string; preview?: HaloRingPreview; href?: string; action?: "chat"; sup?: string }
 
 export type HaloRingHeroProps = {
   /** Definite height of the hero. Defaults to the small viewport height. */
@@ -32,6 +38,10 @@ export type HaloRingHeroProps = {
   nameSuffix?: string
   /** Portrait (9:16) images for the ring. 16 to 32 work best. */
   cards?: string[]
+  /** World colour per card, parallel to `cards` — the hover outline colour. */
+  cardColors?: string[]
+  /** Link per card, parallel to `cards` — opened when a card is clicked. */
+  cardLinks?: string[]
   /** Background shown once the ring closes. */
   sky?: string
   /** Nav links. */
@@ -52,6 +62,8 @@ export type HaloRingHeroProps = {
   /** Fired once when the intro reaches its end — or the end of the dive,
    *  when chrome is off and there is no framing to wait for. */
   onIntroEnd?: () => void
+  /** Fired when the "talk to my AI" headline word is clicked — opens the chat. */
+  onTalkToAi?: () => void
   className?: string
 }
 
@@ -212,6 +224,24 @@ function cameraAt(t: number, outside: Cam, inside: Cam): Cam {
 
 // ---------------------------------------------------------------------------
 
+// Petals drifting down the sky behind the ring — yellow and red, slow fall
+// with a sway and a tumble. Negative delays spread them down the scene from
+// the first frame; the paper cover hides them until the sky fades in.
+const PETALS = [
+  { left: 6, size: 12, dur: 19, delay: -3, color: "#f2c94c" },
+  { left: 14, size: 9, dur: 23, delay: -11, color: "#e85d5d" },
+  { left: 22, size: 13, dur: 17, delay: -7, color: "#ffd34d" },
+  { left: 31, size: 10, dur: 21, delay: -15, color: "#ff7a7a" },
+  { left: 40, size: 12, dur: 18, delay: -5, color: "#f2c94c" },
+  { left: 48, size: 9, dur: 24, delay: -19, color: "#e85d5d" },
+  { left: 57, size: 13, dur: 16, delay: -9, color: "#ffd34d" },
+  { left: 65, size: 10, dur: 22, delay: -13, color: "#ff7a7a" },
+  { left: 73, size: 12, dur: 20, delay: -2, color: "#f2c94c" },
+  { left: 81, size: 9, dur: 25, delay: -17, color: "#e85d5d" },
+  { left: 89, size: 11, dur: 18, delay: -8, color: "#ffd34d" },
+  { left: 95, size: 10, dur: 21, delay: -12, color: "#ff7a7a" },
+]
+
 // Site adaptation: type and paper come from the portfolio's own tokens
 // (--font-serif/--font-mono/--color-paper in src/styles/index.scss), so the
 // hero keeps the site's fonts and background instead of the demo's defaults.
@@ -223,37 +253,51 @@ const CSS =
   ".hrh-sky{position:absolute;inset:-2%;background-size:cover;background-position:50% 42%;opacity:0}" +
   ".hrh-cover{position:absolute;inset:0;background:var(--color-background,#f3f3f1)}" +
   ".hrh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}" +
+  ".hrh-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}" +
+  ".hrh-petal{position:absolute;top:-4%;border-radius:60% 40% 55% 45%;opacity:.85;animation:hrh-petal-fall linear infinite;will-change:transform}" +
+  "@keyframes hrh-petal-fall{0%{transform:translate3d(0,-6vh,0) rotate(0deg)}25%{transform:translate3d(18px,24vh,0) rotate(90deg)}50%{transform:translate3d(-14px,54vh,0) rotate(180deg)}75%{transform:translate3d(12px,80vh,0) rotate(270deg)}100%{transform:translate3d(0,108vh,0) rotate(360deg)}}" +
+  "@media (prefers-reduced-motion:reduce){.hrh-petals{display:none}}" +
   ".hrh-ui{position:absolute;inset:0;z-index:2;pointer-events:none}" +
   ".hrh-ui a,.hrh-ui button{pointer-events:auto}" +
   ".hrh-mark{position:absolute;left:var(--hrh-g);top:0;margin:0;font-family:var(--font-serif,Georgia,serif);font-weight:400;letter-spacing:-.02em;line-height:1;white-space:nowrap;transform-origin:0 0}" +
   ".hrh-mark span{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .12em}" +
   ".hrh-mark span i{display:inline-block;font-style:normal;will-change:transform}" +
   ".hrh-count{position:absolute;right:var(--hrh-g);bottom:var(--hrh-g);text-align:right;font-family:var(--font-mono,ui-monospace,Menlo,monospace);line-height:1}" +
-  ".hrh-count small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.5;margin-bottom:8px}" +
-  ".hrh-digits{display:inline-flex;align-items:flex-end;font-size:clamp(40px,6.2cqw,92px);letter-spacing:-.04em}" +
+  ".hrh-count small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.5;margin-bottom:8px}" +
+  ".hrh-digits{display:inline-flex;align-items:flex-end;font-size:clamp(64px,10.5cqw,160px);letter-spacing:-.04em}" +
   ".hrh-col{display:inline-block;height:1em;overflow:hidden;position:relative}" +
   ".hrh-col b{display:block;font-weight:400;will-change:transform}" +
   ".hrh-col b i{display:block;height:1em;font-style:normal}" +
-  ".hrh-pct{font-size:11px;margin-left:4px;opacity:.6;align-self:flex-end;padding-bottom:.2em}" +
+  ".hrh-pct{font-size:.26em;margin-left:6px;opacity:.6;align-self:flex-end;padding-bottom:.2em}" +
+  ".hrh-skip{position:absolute;left:var(--hrh-g);bottom:var(--hrh-g);width:44px;height:44px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0}" +
+  ".hrh-skip:hover{background:rgba(0,0,0,.06)}" +
+  ".hrh-skip:focus-visible{outline:2px solid currentColor;outline-offset:3px}" +
   ".hrh-nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2cqw,22px);padding:0 var(--hrh-g);height:var(--hrh-nav);font-size:12px}" +
   ".hrh-nav a,.hrh-nav button{color:inherit;text-decoration:none;opacity:.62;background:none;border:0;font:inherit;padding:6px 0;cursor:pointer}" +
   ".hrh-nav [data-done]{transition:opacity .2s}" +
   ".hrh-nav a:hover,.hrh-nav button:hover{opacity:1}" +
   ".hrh-nav a:focus-visible,.hrh-nav button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px;opacity:1}" +
   ".hrh-links{display:flex;gap:clamp(10px,2cqw,22px);margin-right:auto;margin-left:calc(var(--hrh-markw,120px) + 18px)}" +
-  ".hrh-bar{position:absolute;left:0;right:0;bottom:0;height:var(--hrh-bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--hrh-g)}" +
-  ".hrh-head{margin:0;font-family:var(--font-serif,Georgia,serif);font-weight:400;font-size:clamp(15px,1.75cqw,24px);line-height:1.22;letter-spacing:-.01em;min-width:0}" +
+  ".hrh-bar{position:absolute;left:0;right:0;bottom:0;height:var(--hrh-bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 12px}" +
+  ".hrh-head{margin:0;font-family:var(--font-serif,Georgia,serif);font-weight:400;font-size:clamp(15px,3.5cqw,50px);line-height:1.22;letter-spacing:-.01em;min-width:0}" +
   ".hrh-line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}" +
   ".hrh-line>span{display:block;will-change:transform}" +
-  ".hrh-u{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;padding-bottom:1px}" +
+  ".hrh-u{background-image:linear-gradient(var(--u,currentColor),var(--u,currentColor));background-repeat:no-repeat;background-position:0 100%;background-size:0 3px;padding:0 0 3px;transition:background-color .3s,color .3s;cursor:pointer;pointer-events:auto;background-color:transparent;border:0;font:inherit;color:inherit;text-decoration:none}" +
   ".hrh-u sup{font-size:.55em;margin-left:.1em;opacity:0;font-family:var(--font-mono,ui-monospace,Menlo,monospace)}" +
-  ".hrh-stats{display:flex;gap:clamp(16px,3cqw,44px);flex:none}" +
+  ".hrh-w{transition:opacity .35s}" +
+  ".hrh-head[data-hoverword] .hrh-w,.hrh-head[data-hoverword] .hrh-u:not([data-hover]){opacity:.28}" +
+  ".hrh-u[data-hover]{background-image:none;background-color:var(--u);color:var(--ut,#fff);padding:0 .1em 3px;margin:0 -.1em}" +
+  ".hrh-dim{position:absolute;inset:0;background:rgba(243,243,241,.55);backdrop-filter:blur(3px) saturate(.6);opacity:0;pointer-events:none;transition:opacity .35s}" +
+  ".hrh-root[data-dim] .hrh-dim{opacity:1}" +
+  ".hrh-stats{display:flex;gap:clamp(10px,1cqw,14px);flex:none}" +
   ".hrh-stat{text-align:right}" +
-  ".hrh-stat b{display:block;font-weight:400;font-family:var(--font-serif,Georgia,serif);font-size:clamp(18px,2.1cqw,30px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}" +
-  ".hrh-stat small{display:block;margin-top:6px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.55}" +
+  ".hrh-stat b{display:block;font-weight:400;font-family:var(--font-serif,Georgia,serif);font-size:clamp(18px,3.5cqw,50px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}" +
+  ".hrh-stat small{display:block;margin-top:6px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}" +
   "@container (max-width:720px){.hrh-line{white-space:normal}.hrh-bar{flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}.hrh-stats{width:100%;justify-content:space-between}.hrh-stat{text-align:left}.hrh-links{display:none}}" +
+  "@container (max-width:1300px){.hrh-head{font-size:clamp(15px,2.5cqw,34px)}.hrh-stat b{font-size:clamp(18px,2.5cqw,34px)}}" +
   "@container (max-width:420px){.hrh-head{font-size:15px}}" +
-  ".hrh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
+  ".hrh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
+  ".hrh-play{position:fixed;left:0;top:0;z-index:3;background:#111;color:#fff;font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-size:11px;letter-spacing:.06em;padding:6px 10px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}"
 
 type Built = {
   renderer: THREE.WebGLRenderer
@@ -262,6 +306,9 @@ type Built = {
   ring: THREE.Group
   cards: THREE.Mesh[]
   mats: THREE.MeshBasicMaterial[]
+  outline: THREE.Mesh
+  outlineMat: THREE.MeshBasicMaterial
+  outlineGeo: THREE.BufferGeometry
   dispose: () => void
 }
 
@@ -335,11 +382,121 @@ function loadImage(src: string) {
 const R = 1
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
+/** Sentence-hover preview: a fixed card that follows the pointer and hangs
+ *  just above the headline (its anchor y is clamped to the headline top + 12).
+ *  The featured clip of the hovered word plays live; "talk to my AI" shows the
+ *  dark ask card instead. Portalled to the body so it stays sharp above the
+ *  dimmed scene. Styles live in index.scss (.sentence-preview*). */
+function HoverPreview({
+  word,
+  headRef,
+}: {
+  word: HaloRingWord | null
+  headRef: React.RefObject<HTMLParagraphElement | null>
+}) {
+  const anchorRef = React.useRef<HTMLDivElement | null>(null)
+  const targetRef = React.useRef({ x: -1000, y: -1000 })
+  const posRef = React.useRef({ x: -1000, y: -1000 })
+  const preview = word?.preview ?? null
+  const active = preview !== null
+  const [displayed, setDisplayed] = React.useState<HaloRingPreview | null>(null)
+
+  // Keep the last card mounted ~200ms after hover ends so it can fade out.
+  React.useEffect(() => {
+    if (preview) {
+      setDisplayed(preview)
+      return
+    }
+    const id = window.setTimeout(() => setDisplayed(null), 200)
+    return () => window.clearTimeout(id)
+  }, [preview])
+
+  React.useEffect(() => {
+    // Track the pointer always, not just while a preview is open — the
+    // jump-on-activation needs a fresh target even if the pointer has
+    // already stopped on the word.
+    const onMove = (e: PointerEvent) => {
+      targetRef.current = { x: e.clientX, y: e.clientY }
+    }
+    window.addEventListener("pointermove", onMove, { passive: true })
+    return () => window.removeEventListener("pointermove", onMove)
+  }, [])
+
+  React.useEffect(() => {
+    if (!active) return
+    // Jump to the pointer on activation so the card never flies in from
+    // off-screen, then ease after it.
+    posRef.current = { ...targetRef.current }
+    let raf = 0
+    const tick = () => {
+      const el = anchorRef.current
+      if (!el) return
+      const t = targetRef.current
+      posRef.current.x += (t.x - posRef.current.x) * 0.18
+      posRef.current.y += (t.y - posRef.current.y) * 0.18
+      const top = headRef.current?.getBoundingClientRect().top ?? Infinity
+      const y = Math.min(posRef.current.y, top + 12)
+      el.style.transform = `translate3d(${posRef.current.x}px, ${y}px, 0)`
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [active, headRef])
+
+  const card =
+    displayed?.kind === "ai" ? (
+      <div className="sentence-preview" data-on={active ? "" : undefined} data-ai="">
+        <p className="sentence-preview-ask">{displayed.ask}</p>
+        <p className="sentence-preview-meta">{displayed.meta}</p>
+      </div>
+    ) : displayed?.kind === "card" ? (
+      <div
+        className="sentence-preview"
+        data-on={active ? "" : undefined}
+        style={{ "--world": word?.color ?? "#2f55ff" } as React.CSSProperties}
+      >
+        <div className="sentence-preview-media">
+          {displayed.video ? (
+            <video
+              key={displayed.video}
+              src={displayed.video}
+              poster={displayed.image}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+            />
+          ) : (
+            <img src={displayed.image} alt={displayed.world} />
+          )}
+          {displayed.views ? <span className="sentence-preview-views">&bull; {displayed.views}</span> : null}
+        </div>
+        <p className="sentence-preview-meta">
+          <b>
+            <i />
+            {displayed.world}
+          </b>{" "}
+          {displayed.caption}
+        </p>
+      </div>
+    ) : null
+
+  return createPortal(
+    <div ref={anchorRef} className="sentence-preview-anchor" aria-hidden="true">
+      {card}
+    </div>,
+    document.body,
+  )
+}
+
 export function HaloRingHero({
   height = "100svh",
   name = "Kedhar",
   nameSuffix = " Naidu",
   cards = DEFAULT_CARDS,
+  cardColors = [],
+  cardLinks = [],
   sky = SITE + "sky.webp",
   links = DEFAULT_LINKS,
   headline = DEFAULT_HEADLINE,
@@ -348,6 +505,7 @@ export function HaloRingHero({
   chrome = true,
   nav = true,
   onIntroEnd,
+  onTalkToAi,
   className,
 }: HaloRingHeroProps) {
   const rootRef = React.useRef(null as HTMLDivElement | null)
@@ -359,9 +517,18 @@ export function HaloRingHero({
   const countRef = React.useRef(null as HTMLDivElement | null)
   const navRef = React.useRef(null as HTMLDivElement | null)
   const barRef = React.useRef(null as HTMLDivElement | null)
+  const headRef = React.useRef(null as HTMLParagraphElement | null)
+  const playRef = React.useRef(null as HTMLDivElement | null)
   const startRef = React.useRef(-1)
   const endedRef = React.useRef(false)
+  const skippedRef = React.useRef(false)
+  const skipRef = React.useRef(null as HTMLButtonElement | null)
   const [replays, setReplays] = React.useState(0)
+  // Headline word under the pointer — drives the word fill, the sentence
+  // fade, the preview card and the scene dim.
+  const [hoverWord, setHoverWord] = React.useState<string | null>(null)
+  const hoveredWord = hoverWord ? headline.flat().find((wd) => wd.text === hoverWord) ?? null : null
+  const isCardHover = hoveredWord?.preview?.kind === "card"
 
   const mark = name.split("")
   const suffix = nameSuffix.split("")
@@ -369,6 +536,7 @@ export function HaloRingHero({
 
   React.useEffect(() => {
     endedRef.current = false
+    skippedRef.current = false
     const root = rootRef.current
     const sceneEl = sceneRef.current
     const canvas = canvasRef.current
@@ -401,6 +569,14 @@ export function HaloRingHero({
         meshes.push(m)
         mats.push(mat)
       }
+      // One outline mesh, repositioned onto the hovered card each frame —
+      // same bend, slightly larger, so its edges read as a border. It is a
+      // child of the ring so it inherits the ring's spin and roll.
+      const outlineGeo = cardGeometry(R, w * 1.06, h * 1.04, 18)
+      const outlineMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, color: 0xef3b2d })
+      const outline = new THREE.Mesh(outlineGeo, outlineMat)
+      outline.visible = false
+      ring.add(outline)
       built = {
         renderer,
         scene,
@@ -408,8 +584,13 @@ export function HaloRingHero({
         ring,
         cards: meshes,
         mats,
+        outline,
+        outlineMat,
+        outlineGeo,
         dispose: () => {
           geo.dispose()
+          outlineGeo.dispose()
+          outlineMat.dispose()
           mats.forEach((m) => {
             m.map?.dispose()
             m.dispose()
@@ -461,7 +642,9 @@ export function HaloRingHero({
       // equally far away, so the size falloff from the edges to the middle comes
       // from the lens itself, as in the reference (far card ~4% of the width,
       // edge cards ~70% of the panel height, bent and skewed).
-      const insetH = Math.max(1, H - navH - barH)
+      // the framed scene has a side-margin gap above it and below it (like the
+      // reference), so the visible panel is shorter than hero minus bar
+      const insetH = Math.max(1, H - Math.max(navH, W <= 720 ? 8 : 12) - barH - (W <= 720 ? 8 : 12))
       const insetAspect = W / insetH
       const hfov = 128
       const th = Math.tan(((hfov / 2) * Math.PI) / 180)
@@ -505,11 +688,19 @@ export function HaloRingHero({
     let dragging = false
     let lastX = 0
     let lastT = 0
+    let downX = 0
+    let downY = 0
+    let downCard = -1
     const onDown = (e: PointerEvent) => {
       if (reduced || clock() < T.idle) return
       dragging = true
       lastX = e.clientX
       lastT = performance.now()
+      downX = e.clientX
+      downY = e.clientY
+      // Capture the card under the pointer now: the draw loop suppresses the
+      // hover while dragging, so hoveredCard would be -1 by pointer-up.
+      downCard = hoveredCard
       vel = 0
       sceneEl.setPointerCapture(e.pointerId)
       sceneEl.setAttribute("data-drag", "")
@@ -529,14 +720,53 @@ export function HaloRingHero({
       dragging = false
       sceneEl.removeAttribute("data-drag")
       if (sceneEl.hasPointerCapture(e.pointerId)) sceneEl.releasePointerCapture(e.pointerId)
+      // A tap (not a drag) on a hovered card opens its reel.
+      if (Math.abs(e.clientX - downX) < 6 && Math.abs(e.clientY - downY) < 6 && downCard >= 0) {
+        const link = cardLinks[downCard]
+        if (link) window.open(link, "_blank", "noopener")
+      }
     }
     sceneEl.addEventListener("pointerdown", onDown)
     sceneEl.addEventListener("pointermove", onMove)
     sceneEl.addEventListener("pointerup", onUp)
     sceneEl.addEventListener("pointercancel", onUp)
 
+    // ---- wheel spins the ring faster ----
+    // The home page is pinned (data-stage), so a wheel turn never scrolls —
+    // it feeds the ring's velocity instead, in the drag's own scale.
+    const onWheel = (e: WheelEvent) => {
+      if (reduced || clock() < T.idle) return
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY
+      vel += (dy / Math.max(320, W)) * 0.03
+    }
+    window.addEventListener("wheel", onWheel, { passive: true })
+
+    // ---- card hover: raycast the ring, outline the card, PLAY pill ----
+    // The ring keeps turning, so the hovered card is re-raycast every frame
+    // in the draw loop (a stationary pointer can gain a new card as the ring
+    // rotates under it). The outline mesh is repositioned onto the hovered
+    // card; the pill follows the pointer.
+    const raycaster = new THREE.Raycaster()
+    const pointerNDC = new THREE.Vector2()
+    let pointerIn = false
+    let pointerClient = { x: 0, y: 0 }
+    let hoveredCard = -1
+    const onPointerMove = (e: PointerEvent) => {
+      const r = sceneEl.getBoundingClientRect()
+      pointerNDC.set(((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1, -((e.clientY - r.top) / Math.max(1, r.height)) * 2 + 1)
+      pointerClient = { x: e.clientX, y: e.clientY }
+      pointerIn = true
+    }
+    const onPointerLeave = () => {
+      pointerIn = false
+      hoveredCard = -1
+    }
+    sceneEl.addEventListener("pointermove", onPointerMove)
+    sceneEl.addEventListener("pointerleave", onPointerLeave)
+
     // ---- the one clock ----
     const clock = () => {
+      if (skippedRef.current) return T.end + 2
       if (!ready) return 0
       if (reduced) return T.end + 2
       return (performance.now() - startRef.current) / 1000
@@ -547,6 +777,7 @@ export function HaloRingHero({
     const extras = markEl ? Array.from(markEl.querySelectorAll("[data-x]")) as HTMLElement[] : []
     const countEl = countRef.current
     const cols = countEl ? Array.from(countEl.querySelectorAll("[data-c]")) as HTMLElement[] : []
+    const skipEl = skipRef.current
     const navEl = navRef.current
     const navItems = navEl ? Array.from(navEl.querySelectorAll("[data-n]")) as HTMLElement[] : []
     const barEl = barRef.current
@@ -574,12 +805,12 @@ export function HaloRingHero({
 
       // wordmark: letters rise, then the mark shrinks into the nav and the suffix writes in
       if (markEl) {
-        const big = Math.min(58, Math.max(30, W * 0.034))
+        const big = Math.min(110, Math.max(30, W * 0.076))
         const small = W < 480 ? 14 : 15
         const k = chrome && nav ? easeInOut3(span(t, T.shrink)) : 0
         const fs = lerp(big, small, k)
         markEl.style.fontSize = fs.toFixed(2) + "px"
-        const topBig = Math.round(H * 0.045)
+        const topBig = Math.round(H * 0.025)
         const topNav = (navH - small) / 2 - small * 0.06
         markEl.style.top = lerp(topBig, topNav, k).toFixed(2) + "px"
         letters.forEach((el, i) => {
@@ -616,6 +847,14 @@ export function HaloRingHero({
         })
       }
 
+      // skip: same rise/fade as the count — gone once the intro has framed
+      if (skipEl) {
+        const rise = easeOut3(span(t, T.countRise))
+        const out = span(t, T.countOut)
+        skipEl.style.opacity = (rise * (1 - out)).toFixed(3)
+        skipEl.style.visibility = out >= 1 || t <= 0 ? "hidden" : "visible"
+      }
+
       // sky and page cover
       const skyK = easeOut3(span(t, T.sky))
       if (skyRef.current) skyRef.current.style.opacity = skyK.toFixed(3)
@@ -626,7 +865,7 @@ export function HaloRingHero({
       if (chrome) {
         const side = Math.round(lerp(0, W <= 720 ? 8 : 12, fk))
         sceneEl.style.clipPath =
-          "inset(" + lerp(0, navH, fk).toFixed(1) + "px " + side + "px " + lerp(0, barH, fk).toFixed(1) + "px " + side + "px round " + lerp(0, 14, fk).toFixed(1) + "px)"
+          "inset(" + lerp(0, Math.max(navH, W <= 720 ? 8 : 12), fk).toFixed(1) + "px " + side + "px " + lerp(0, barH + (W <= 720 ? 8 : 12), fk).toFixed(1) + "px " + side + "px round " + lerp(0, W <= 720 ? 14 : 20, fk).toFixed(1) + "px)"
       }
       if (t >= T.idle && !reduced) sceneEl.setAttribute("data-live", "")
       else sceneEl.removeAttribute("data-live")
@@ -653,7 +892,7 @@ export function HaloRingHero({
       })
       unders.forEach((el, i) => {
         const p = easeInOut3(clamp01((t - T.underline[0] - i * 0.08) / 0.4))
-        el.style.backgroundSize = (p * 100).toFixed(1) + "% 1px"
+        el.style.backgroundSize = (p * 100).toFixed(1) + "% 3px"
         const sup = el.firstElementChild as HTMLElement | null
         if (sup) sup.style.opacity = (p * 0.6).toFixed(3)
       })
@@ -670,7 +909,7 @@ export function HaloRingHero({
 
       // 3D
       if (built) {
-        const { renderer, scene, camera, ring, cards: meshes, mats } = built
+        const { renderer, scene, camera, ring, cards: meshes, mats, outline, outlineMat } = built
         if (!dragging) {
           drag += vel * dt * 1000
           vel *= Math.pow(0.0025, dt)
@@ -696,6 +935,42 @@ export function HaloRingHero({
           m.rotation.z = (1 - easeOut3(p)) * -0.32
           mats[k].opacity = Math.min(1, p * 3)
           m.position.y = (1 - easeOut3(p)) * -0.08
+        }
+        // Card hover: raycast the ring (cards move, so every frame). The
+        // outline copies the hovered card's transform, nudged outward so the
+        // card covers its centre and only the border shows; the PLAY pill
+        // follows the pointer.
+        hoveredCard = -1
+        if (!reduced && t >= T.idle && pointerIn && !dragging) {
+          raycaster.setFromCamera(pointerNDC, camera)
+          const hits = raycaster.intersectObjects(meshes, false)
+          for (const hit of hits) {
+            if (!hit.object.visible) continue
+            hoveredCard = meshes.indexOf(hit.object as THREE.Mesh)
+            break
+          }
+        }
+        if (hoveredCard >= 0) {
+          const m = meshes[hoveredCard]
+          outline.position.copy(m.position)
+          // nudge outward (away from the ring centre) so the card, nearer
+          // the camera, covers the outline's middle
+          const outLen = Math.hypot(m.position.x, m.position.z) || 1
+          outline.position.x += (m.position.x / outLen) * 0.006
+          outline.position.z += (m.position.z / outLen) * 0.006
+          outline.rotation.copy(m.rotation)
+          outline.scale.copy(m.scale)
+          outlineMat.color.set(cardColors[hoveredCard] ?? "#ef3b2d")
+          outline.visible = true
+          sceneEl.style.cursor = "pointer"
+        } else {
+          outline.visible = false
+          sceneEl.style.cursor = ""
+        }
+        const playEl = playRef.current
+        if (playEl) {
+          playEl.style.opacity = hoveredCard >= 0 ? "1" : "0"
+          playEl.style.transform = `translate3d(${pointerClient.x + 16}px, ${pointerClient.y + 18}px, 0)`
         }
         renderer.render(scene, camera)
       }
@@ -733,6 +1008,9 @@ export function HaloRingHero({
       sceneEl.removeEventListener("pointermove", onMove)
       sceneEl.removeEventListener("pointerup", onUp)
       sceneEl.removeEventListener("pointercancel", onUp)
+      sceneEl.removeEventListener("pointermove", onPointerMove)
+      sceneEl.removeEventListener("pointerleave", onPointerLeave)
+      window.removeEventListener("wheel", onWheel)
       built?.dispose()
     }
     // cards and sky are read once per mount; replay remounts the effect
@@ -750,10 +1028,32 @@ export function HaloRingHero({
   )
 
   return (
-    <div ref={rootRef} className={"hrh-root" + (className ? " " + className : "")} style={{ height }}>
+    <div
+      ref={rootRef}
+      className={"hrh-root" + (className ? " " + className : "")}
+      style={{ height }}
+      data-stage=""
+      data-dim={isCardHover ? "" : undefined}
+    >
       <style>{CSS}</style>
       <div ref={sceneRef} className="hrh-scene" aria-hidden="true">
         <div ref={skyRef} className="hrh-sky" />
+        <div className="hrh-petals" aria-hidden="true">
+          {PETALS.map((p, i) => (
+            <span
+              key={i}
+              className="hrh-petal"
+              style={{
+                left: p.left + "%",
+                width: p.size + "px",
+                height: p.size * 1.3 + "px",
+                background: p.color,
+                animationDuration: p.dur + "s",
+                animationDelay: p.delay + "s",
+              }}
+            />
+          ))}
+        </div>
         <div ref={coverRef} className="hrh-cover" />
         <canvas ref={canvasRef} className="hrh-canvas" />
       </div>
@@ -787,6 +1087,19 @@ export function HaloRingHero({
           </span>
         </div>
 
+        <button
+          type="button"
+          ref={skipRef}
+          className="hrh-skip"
+          aria-label="Skip entrance animation"
+          title="Skip animation"
+          onClick={() => {
+            skippedRef.current = true
+          }}
+        >
+          ↗
+        </button>
+
         {chrome && nav && (
           <nav ref={navRef} className="hrh-nav" aria-label="Primary">
             <div className="hrh-links">
@@ -802,22 +1115,67 @@ export function HaloRingHero({
           </nav>
         )}
 
+        {/* dims + blurs the scene while a world word is hovered; the bar
+          *  renders after it, so the headline and stats stay sharp. */}
+        <div className="hrh-dim" aria-hidden="true" />
+
         {chrome && (
           <div ref={barRef} className="hrh-bar">
-          <p className="hrh-head">
+          <p className="hrh-head" ref={headRef} data-hoverword={hoverWord ?? undefined}>
             {headline.map((line, li) => (
               <span className="hrh-line" key={li}>
                 <span data-line="" style={{ transform: "translateY(105%)" }}>
-                  {line.map((wd, wi) =>
-                    wd.underline ? (
-                      <span className="hrh-u" data-u="" key={wi}>
+                  {line.map((wd, wi) => {
+                    if (!wd.underline) {
+                      return (
+                        <span className="hrh-w" key={wi}>
+                          {wd.text}
+                        </span>
+                      )
+                    }
+                    const style = wd.color ? ({ "--u": wd.color, "--ut": wd.fillText ?? "#fff" } as React.CSSProperties) : undefined
+                    const hover = {
+                      "data-hover": hoverWord === wd.text ? "" : undefined,
+                      onMouseEnter: () => setHoverWord(wd.text),
+                      onMouseLeave: () => setHoverWord(null),
+                    }
+                    const inner = (
+                      <>
                         {wd.text}
-                        <sup>↗</sup>
+                        <sup>{wd.sup ?? "↗"}</sup>
+                      </>
+                    )
+                    if (wd.action === "chat") {
+                      return (
+                        <button
+                          type="button"
+                          key={wi}
+                          className="hrh-u"
+                          data-u=""
+                          style={style}
+                          {...hover}
+                          onClick={() => {
+                            setHoverWord(null)
+                            onTalkToAi?.()
+                          }}
+                        >
+                          {inner}
+                        </button>
+                      )
+                    }
+                    if (wd.href) {
+                      return (
+                        <a key={wi} href={wd.href} className="hrh-u" data-u="" style={style} {...hover}>
+                          {inner}
+                        </a>
+                      )
+                    }
+                    return (
+                      <span key={wi} className="hrh-u" data-u="" style={style} {...hover}>
+                        {inner}
                       </span>
-                    ) : (
-                      <React.Fragment key={wi}>{wd.text}</React.Fragment>
-                    ),
-                  )}
+                    )
+                  })}
                 </span>
               </span>
             ))}
@@ -835,6 +1193,11 @@ export function HaloRingHero({
         <span className="hrh-sr">
           {stats.map((s) => s.value.toFixed(s.decimals || 0) + (s.suffix || "") + " " + s.label).join(", ")}
         </span>
+      </div>
+
+      <HoverPreview word={hoveredWord} headRef={headRef} />
+      <div ref={playRef} className="hrh-play" aria-hidden="true">
+        ▶ PLAY
       </div>
     </div>
   )

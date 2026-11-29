@@ -36,7 +36,7 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
 
   return (
     <>
-      <header ref={headerRef} className="site-header" data-home style={{ opacity: introDone ? 1 : 0, transition: "opacity .5s ease", pointerEvents: introDone ? "auto" : "none" }}>
+      <header ref={headerRef} className="site-header" data-home style={{ opacity: introDone ? 1 : 0, transition: "opacity .5s ease", pointerEvents: introDone ? "auto" : "none", position: introDone ? undefined : "absolute" }}>
         <div className="site-left" data-home>
           <a className="site-mark" href="/" aria-label="Rishabh Sharma, home">
             <span className="site-wordmark" aria-hidden="true">
@@ -97,10 +97,12 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
                 loading count + ring of reel posters + sky + dive, then the
                 page frames itself (nav, headline, live stats). */}
             <HaloRingHero
-              height={`calc(100svh - ${headerH}px)`}
+              height={introDone ? `calc(100svh - ${headerH}px)` : "100svh"}
               name="Rishabh"
               nameSuffix=" Sharma"
               cards={REELS.map((r) => r.thumb)}
+              cardColors={REELS.map((r) => (r.world === "build" ? "#2f55ff" : r.world === "brand" ? "#ef3b2d" : "#ffc81a"))}
+              cardLinks={REELS.map((r) => r.url)}
               sky="/sky.webp"
               links={[
                 { label: "Build", href: "/projects" },
@@ -110,15 +112,73 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
               headline={[
                 [
                   { text: "I build products for " },
-                  { text: "founders", underline: true },
+                  {
+                    text: "founders",
+                    underline: true,
+                    color: "#2f55ff",
+                    fillText: "#fff",
+                    href: "/projects",
+                    sup: "01",
+                    preview: {
+                      kind: "card",
+                      world: "BUILD",
+                      image: "/projects/secureguard.webp",
+                      video: null,
+                      views: null,
+                      caption: "SecureGaurd · SafeLife · RailSync — 8 products, shipped.",
+                    },
+                  },
                   { text: ", campaigns for " },
-                  { text: "brands", underline: true },
-                  { text: " and free" },
+                  {
+                    text: "brands",
+                    underline: true,
+                    color: "#ef3b2d",
+                    fillText: "#fff",
+                    href: "/brands",
+                    sup: "02",
+                    preview: {
+                      kind: "card",
+                      world: "BRAND",
+                      image: "/reels/portfolio-reel.webp",
+                      video: "/reels/portfolio-reel-preview.mp4",
+                      views: null,
+                      caption: "The @editsbyhx showreel — motion type, lyric videos, AI builds on camera.",
+                    },
+                  },
                 ],
                 [
-                  { text: "roadmaps for " },
-                  { text: "students", underline: true },
-                  { text: ". Or just talk to my AI." },
+                  { text: "and free roadmaps for " },
+                  {
+                    text: "students",
+                    underline: true,
+                    color: "#ffc81a",
+                    fillText: "#111",
+                    href: "/learn",
+                    sup: "03",
+                    preview: {
+                      kind: "card",
+                      world: "LEARN",
+                      image: "/reels/gemini.webp",
+                      video: "/reels/gemini-preview.mp4",
+                      views: "127",
+                      caption: "Free roadmaps, prompts and build write-ups.",
+                    },
+                  },
+                  { text: ". Or just " },
+                  {
+                    text: "talk to my AI",
+                    underline: true,
+                    color: "#111",
+                    fillText: "#f3f3f1",
+                    action: "chat",
+                    sup: "04",
+                    preview: {
+                      kind: "ai",
+                      ask: "What are you working on?",
+                      meta: "Rishabh's AI · ask about a build, an open-source project or where to start learning",
+                    },
+                  },
+                  { text: "." },
                 ],
               ]}
               stats={[
@@ -129,6 +189,7 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
               loadingLabel="Loading reels"
               nav={false}
               onIntroEnd={() => setIntroDone(true)}
+              onTalkToAi={onOpenChat}
             />
 
             {/* reels grid */}
