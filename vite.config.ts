@@ -49,6 +49,11 @@ function apiMockPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), apiMockPlugin()],
+  resolve: {
+    alias: {
+      "@": resolve(ROOT, "src"),
+    },
+  },
   css: {
     preprocessorOptions: {
       scss: {

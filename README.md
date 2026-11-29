@@ -19,7 +19,7 @@
 
 ## What it is
 
-- **Home `/`** — sky hero, reel wall (Instagram [@editsbyhx](https://www.instagram.com/editsbyhx)), stats, shipped projects, experiments.
+- **Home `/`** — Halo Ring Hero (three.js): a ring of 22 reel posters assembles, counts 0–100, dives through the sunset sky and frames the page with the headline + live stats. The site header stays hidden during the loading and fades in at the end; the hero carries no nav of its own. Reels grid, shipped projects, experiments below.
 - **Build `/projects/`** — shipped work + open-source contributions, with live PR counts.
 - **Brand `/brands/`** — media kit: reels, reach, and what a brand gets.
 - **Learn `/learn/`** — 42 long-form posts: roadmaps, prompts, skills, career notes, case studies. Every post can carry its reel in a sticky side player.
@@ -29,7 +29,7 @@
 
 ## Verified facts on the site
 
-LeetCode 231 solved (95 Easy, 107 Medium, 29 Hard) · 1,961 GitHub contributions in 2026 · 25 merged / 9 open OSS PRs (27 Nov 2026) · reel views total 7,000 across 22 reels (newest 7 added 20–24 Nov 2026, unposted, no counts yet; "Trending model" removed 22 Nov). No follower count is shown — it is unconfirmed. Never invent employment, internships, credentials or follower counts.
+LeetCode 235 solved (95 Easy, 110 Medium, 30 Hard) · 2,080 GitHub contributions in 2026 · 27 merged / 7 open OSS PRs (30 Nov 2026) · reel views total 7,000 across 22 reels (newest 7 added 20–24 Nov 2026, unposted, no counts yet; "Trending model" removed 22 Nov). No follower count is shown — it is unconfirmed. Never invent employment, internships, credentials or follower counts.
 
 ## Run it
 
@@ -46,7 +46,7 @@ npm run preview    # serve the production build
 | --- | --- |
 | Framework | React 19 + TypeScript + Vite 8 |
 | Styling | Tailwind CSS v4, one SCSS file (`src/styles/index.scss`) |
-| Motion | GSAP, Spline robot (3D hero), neon-lime theme |
+| Motion | GSAP, three.js (Halo Ring Hero), Spline robot, neon-lime theme |
 | Backend | Vercel serverless functions (`api/`), Edge Middleware (`middleware.ts`) |
 | AI chat | Groq free-tier model (`llama-3.3-70b-versatile`) — see below |
 | Hosting | Vercel |
