@@ -91,7 +91,7 @@ const DEFAULT_LINKS = [
 const T = {
   markIn: [0, 0.65],
   countRise: [0, 0.25],
-  count: [0.05, 0.8],
+  count: [0.05, 2.0],
   build: [0.1, 1.87],
   pop: 0.3,
   sky: [2.02, 2.45],
@@ -146,9 +146,9 @@ function cardShown(t: number, k: number, n: number) {
   return clamp01((t - cardStart(k, n)) / T.pop)
 }
 
-/** Loading count, continuous 0..100. */
+/** Loading count, continuous 0..100 — linear, so the odometer rolls steadily. */
 function countAt(t: number) {
-  return 100 * easeOut3(span(t, T.count))
+  return 100 * span(t, T.count)
 }
 
 /**
@@ -282,11 +282,13 @@ const CSS =
   ".hrh-head{margin:0;font-family:var(--font-serif,Georgia,serif);font-weight:400;font-size:clamp(15px,3.5cqw,50px);line-height:1.22;letter-spacing:-.01em;min-width:0}" +
   ".hrh-line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}" +
   ".hrh-line>span{display:block;will-change:transform}" +
-  ".hrh-u{background-image:linear-gradient(var(--u,currentColor),var(--u,currentColor));background-repeat:no-repeat;background-position:0 100%;background-size:0 3px;padding:0 0 3px;transition:background-color .3s,color .3s;cursor:pointer;pointer-events:auto;background-color:transparent;border:0;font:inherit;color:inherit;text-decoration:none}" +
+  ".hrh-u{position:relative;isolation:isolate;background-image:linear-gradient(var(--u,currentColor),var(--u,currentColor));background-repeat:no-repeat;background-position:0 100%;background-size:0 3px;padding:0 0 3px;transition:color .3s;cursor:pointer;pointer-events:auto;background-color:transparent;border:0;font:inherit;color:inherit;text-decoration:none}" +
+  ".hrh-u::before{content:\"\";position:absolute;z-index:-1;inset:.14em -.12em .06em;background:var(--u);transform:scaleX(0);transform-origin:100%;transition:transform .6s linear}" +
   ".hrh-u sup{font-size:.55em;margin-left:.1em;opacity:0;font-family:var(--font-mono,ui-monospace,Menlo,monospace)}" +
   ".hrh-w{transition:opacity .35s}" +
   ".hrh-head[data-hoverword] .hrh-w,.hrh-head[data-hoverword] .hrh-u:not([data-hover]){opacity:.28}" +
-  ".hrh-u[data-hover]{background-image:none;background-color:var(--u);color:var(--ut,#fff);padding:0 .1em 3px;margin:0 -.1em}" +
+  ".hrh-u[data-hover]{background-image:none;background-color:transparent;color:var(--ut,#fff);padding:0 .1em 3px;margin:0 -.1em}" +
+  ".hrh-u[data-hover]::before{transform-origin:0;transform:scaleX(1)}" +
   ".hrh-dim{position:absolute;inset:0;background:rgba(243,243,241,.55);backdrop-filter:blur(3px) saturate(.6);opacity:0;pointer-events:none;transition:opacity .35s}" +
   ".hrh-root[data-dim] .hrh-dim{opacity:1}" +
   ".hrh-stats{display:flex;gap:clamp(10px,1cqw,14px);flex:none}" +
