@@ -525,6 +525,13 @@ export function HaloRingHero({
   const endedRef = React.useRef(false)
   const skippedRef = React.useRef(false)
   const skipRef = React.useRef(null as HTMLButtonElement | null)
+  // The stats prop changes when the live fetch lands (after the intro has
+  // already started counting up from the fallback). The draw loop below
+  // closes over the first render's props, so keep the latest stats in a
+  // ref — otherwise the hero settles on the fallback while the page text
+  // (which re-renders) shows the live numbers.
+  const statsRef = React.useRef(stats)
+  statsRef.current = stats
   const [replays, setReplays] = React.useState(0)
   // Headline word under the pointer — drives the word fill, the sentence
   // fade, the preview card and the scene dim.
@@ -899,7 +906,7 @@ export function HaloRingHero({
         if (sup) sup.style.opacity = (p * 0.6).toFixed(3)
       })
       statEls.forEach((el, i) => {
-        const st = stats[i]
+        const st = statsRef.current[i]
         if (!st) return
         const p = easeOut3(span(t, T.stats))
         const shown = span(t, [T.stats[0] - 0.12, T.stats[0] + 0.1])

@@ -17,12 +17,12 @@ export interface LiveStats {
 }
 
 export const FALLBACK_STATS: LiveStats = {
-  leetcode: 221,
-  leetcodeEasy: 92,
-  leetcodeMedium: 102,
-  leetcodeHard: 27,
-  contributions: 1875,
-  prsMerged: 24,
+  leetcode: 237,
+  leetcodeEasy: 94,
+  leetcodeMedium: 113,
+  leetcodeHard: 30,
+  contributions: 2235,
+  prsMerged: 48,
   prsOpen: 7,
   year: 2026,
 };

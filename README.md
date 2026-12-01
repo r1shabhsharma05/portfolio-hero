@@ -29,7 +29,7 @@
 
 ## Verified facts on the site
 
-LeetCode 235 solved (95 Easy, 110 Medium, 30 Hard) · 2,080 GitHub contributions in 2026 · 27 merged / 7 open OSS PRs (30 Nov 2026) · reel views total 7,000 across 22 reels (newest 7 added 20–24 Nov 2026, unposted, no counts yet; "Trending model" removed 22 Nov). No follower count is shown — it is unconfirmed. Never invent employment, internships, credentials or follower counts.
+LeetCode 237 solved (94 Easy, 113 Medium, 30 Hard) · 2,235 GitHub contributions in 2026 · 48 merged / 7 open OSS PRs (2 Dec 2026) · reel views total 7,000 across 22 reels (newest 7 added 20–24 Nov 2026, unposted, no counts yet; "Trending model" removed 22 Nov). No follower count is shown — it is unconfirmed. Never invent employment, internships, credentials or follower counts.
 
 ## Run it
 

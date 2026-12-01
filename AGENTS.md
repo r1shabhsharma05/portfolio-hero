@@ -77,8 +77,8 @@ build-feed.mjs). After changing the Learn meta, refresh the copy
 (`cp ~/workspace/tmp-work/avi-posts.json scripts/avi-posts.json`) and commit
 it with the articles.
 
-**Facts only.** Every number on the site is verified: LeetCode 221 solved (92 Easy, 102 Medium, 27 Hard; 19 Nov 2026),
-1,875 GitHub contributions in 2026 (19 Nov 2026), 24 merged / 7 open OSS PRs, reel view
+**Facts only.** Every number on the site is verified: LeetCode 237 solved (94 Easy, 113 Medium, 30 Hard; 2 Dec 2026),
+2,235 GitHub contributions in 2026 (2 Dec 2026), 48 merged / 7 open OSS PRs, reel view
 counts (total 7,000 across 22 reels; the 2 newest counts are Rishabh's own figures, IG connector down 2026-11-13; 7 more reels added 20–24 Nov 2026 + Learn posts 20–24 Nov, unposted, no counts; "Trending model" removed 22 Nov). Never invent employment,
 internships, credentials or follower counts. The LeetCode/GitHub/PR numbers are **live**:
 `api/_stats.js` fetches them from the public sources (hourly cache, last-verified fallback)
