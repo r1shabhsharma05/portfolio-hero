@@ -60,6 +60,14 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
               <span className="mode-slash" aria-hidden="true">/</span>
               <a className="world-link" style={{ "--world": "#FFC81A", "--world-on": "#111111" } as React.CSSProperties} href="/learn" onMouseEnter={() => preloadWorldScene(WORLD_SCENES.learn.scene)} onClick={(e) => { e.preventDefault(); openWorldTransition("/learn", "learn"); }}>Learn</a>
             </span>
+            <span className="world-option">
+              <span className="mode-slash" aria-hidden="true">/</span>
+              <a className="world-link" style={{ "--world": "#16A34A", "--world-on": "#FFFFFF" } as React.CSSProperties} href="/oss" onMouseEnter={() => preloadWorldScene(WORLD_SCENES.oss.scene)} onClick={(e) => { e.preventDefault(); openWorldTransition("/oss", "oss"); }}>OSS</a>
+            </span>
+            <span className="world-option">
+              <span className="mode-slash" aria-hidden="true">/</span>
+              <a className="world-link" style={{ "--world": "#111111", "--world-on": "#F3F3F1" } as React.CSSProperties} href="/rishabh-sharma-resume.pdf" download="Rishabh-Sharma-Resume.pdf">Resume</a>
+            </span>
           </nav>
         </div>
         <div className="mode-switch" data-mode={view} role="group" aria-label="View this page as">
@@ -294,9 +302,14 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
                 Internships, freelance, open-source collaboration, or just a question about one of the
                 products above — the fastest way to reach him is email.
               </p>
-              <a className="big-cta" href={`mailto:${PROFILE.email}`}>
-                {PROFILE.email} <span className="arrow">↗</span>
-              </a>
+              <div className="contact-ctas">
+                <a className="big-cta" href={`mailto:${PROFILE.email}`}>
+                  {PROFILE.email} <span className="arrow">↗</span>
+                </a>
+                <a className="resume-cta" href="/rishabh-sharma-resume.pdf" download="Rishabh-Sharma-Resume.pdf">
+                  Download resume <span className="arrow">↓</span>
+                </a>
+              </div>
             </section>
 
             <DevPortal />
@@ -314,6 +327,7 @@ export default function Home({ onOpenChat }: { onOpenChat: () => void }) {
             <a href="https://www.linkedin.com/in/rishabh-sharma-342575438/">LinkedIn</a>
             <a href="https://www.instagram.com/editsbyhx">Instagram</a>
             <a href="https://www.youtube.com/@UntoldHx">YouTube</a>
+            <a href="/rishabh-sharma-resume.pdf" download="Rishabh-Sharma-Resume.pdf">Resume</a>
             <a href="/privacy">Privacy</a>
           </nav>
         </footer>

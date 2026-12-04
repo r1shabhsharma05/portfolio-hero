@@ -476,6 +476,19 @@ export default function Brand() {
                 </a>
               </span>
             ))}
+            <span className="world-option">
+              <span className="mode-slash" aria-hidden="true">
+                /
+              </span>
+              <a
+                className="world-link"
+                style={{ "--world": "#111111", "--world-on": "#F3F3F1" } as React.CSSProperties}
+                href="/rishabh-sharma-resume.pdf"
+                download="Rishabh-Sharma-Resume.pdf"
+              >
+                Resume
+              </a>
+            </span>
           </nav>
         </div>
         <div className="mode-switch" data-mode={view} role="group" aria-label="View this page as" style={{ "--world": "#EF3B2D" } as React.CSSProperties}>

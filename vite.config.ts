@@ -74,6 +74,7 @@ export default defineConfig({
         projects: resolve(ROOT, "projects/index.html"),
         brands: resolve(ROOT, "brands/index.html"),
         learn: resolve(ROOT, "learn/index.html"),
+        oss: resolve(ROOT, "oss/index.html"),
       },
     },
   },

@@ -185,6 +185,19 @@ export default function Learn() {
                 </a>
               </span>
             ))}
+            <span className="world-option">
+              <span className="mode-slash" aria-hidden="true">
+                /
+              </span>
+              <a
+                className="world-link"
+                style={{ "--world": "#111111", "--world-on": "#F3F3F1" } as React.CSSProperties}
+                href="/rishabh-sharma-resume.pdf"
+                download="Rishabh-Sharma-Resume.pdf"
+              >
+                Resume
+              </a>
+            </span>
           </nav>
         </div>
         <div

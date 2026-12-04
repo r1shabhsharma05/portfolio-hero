@@ -15,7 +15,7 @@ markdown negotiation, RSS).
 
 | Path | What lives there |
 | --- | --- |
-| `src/` | The React app. `src/pages/Home.tsx` is the homepage; `src/pages/Build.tsx` is the /projects page; `src/pages/Brand.tsx` is the /brands media-kit page (third Vite entry) — **there is no client-side router**. |
+| `src/` | The React app. `src/pages/Home.tsx` is the homepage; `src/pages/Build.tsx` is the /projects page; `src/pages/Brand.tsx` is the /brands media-kit page; `src/pages/Learn.tsx` is the /learn page; `src/pages/Oss.tsx` is the /oss open-source page (green accent) — **there is no client-side router**. Each page has its own Vite entry (`oss/index.html` + `src/build-oss.tsx`). |
 | `src/data/site.ts` | Single source for homepage content: reels, stats, projects, worlds. |
 | `src/components/ChatModal.tsx` | "Talk to my AI" chat UI (SSE to `/api/chat`). |
 | `src/styles/index.scss` | All styles. Design tokens measured from the live site. |

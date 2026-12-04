@@ -21,6 +21,7 @@ Machine-readable index for this site:
 - Projects: ${SITE}/projects
 - Brand: ${SITE}/brands
 - Learn: ${SITE}/learn
+- Open source: ${SITE}/oss
 
 Every page listed above also responds to \`Accept: text/markdown\`.
 `;
@@ -279,6 +280,36 @@ internships.
 Tick each post off as you go; your place is saved in your browser.
 ${FOOTER}`;
 
+const OSS = `# Open Source — Contributions | Rishabh Sharma
+
+{{PRS_MERGED}} pull requests merged into other people's projects, and
+{{PRS_OPEN}} open — Jenkins, WordPress/Gutenberg, LocalKart, Farmer
+Marketplace, UltimateHealth, RailSync, MergeShip and Termux.
+
+## Merged, by repository
+
+- **Aman-tech1011/LocalKart** — 19 merged. Campus marketplace: real-time chat, read receipts, pagination, photo sharing, rate limits, monitoring.
+- **Lord-Masc/Farmer-Market-Place** — 10 merged. Farmer-first trading: security hardening, PWA, search and filters, fair-price alerts, e2e order flow.
+- **jenkinsci/batch-control-plugin** — 6 merged. Jenkins plugin: e2e test reliability, Windows test runs, permission states.
+- **SB2318/UltimateHealth** — 4 merged. Public health platform: WCAG AAA high-contrast theme, health resources directory.
+- **Arpita2919/RailSync** — 4 merged. AI railway planning: timetable panel, backend, frontend.
+- **Coder-s-OG-s/MergeShip** — 4 merged. OSS contribution platform: AI detection panel, PR stats, leaderboard.
+- **termux/termux-packages** — 1 merged. Termux package: foot terminal version bump.
+
+## Open now
+
+- **langgenius/dify#47428** — scope Qdrant delete_by_metadata_field to this dataset's group_id.
+- **WordPress/gutenberg#85501** — warn when a block uses a reserved attribute name.
+- **WordPress/gutenberg#85430** — stop backtick-to-code transform inside code blocks.
+- **WordPress/gutenberg#85425** — allow format identification by a style property.
+- **Arpita2919/RailSync#11** — integrate Supabase Authentication and route authorization.
+- **Somil450/spectrax_1#952** — resolve mixed static/dynamic import and remove unused dependencies.
+- **tripti-gupta700/open-source-starter-kit#43** — add multiple DSA and web solutions.
+
+The full list, with every PR linked, is at ${SITE}/oss. The list is a
+snapshot from 5 December 2026; the counts above are live.
+${FOOTER}`;
+
 /** @type {Record<string, { title: string, description: string, markdown: string }>} */
 export const PAGES = {
   "/": {
@@ -328,6 +359,12 @@ export const PAGES = {
     description:
       "Rishabh Sharma's Learn page — 42 free roadmaps, prompts and business ideas. Pick a goal and the roadmaps line up in order: placements, frontend jobs, AI projects, internships.",
     markdown: LEARN,
+  },
+  "/oss": {
+    title: "Open Source — Contributions | Rishabh Sharma",
+    description:
+      "Rishabh Sharma's open-source contributions — 48 pull requests merged into Jenkins, WordPress/Gutenberg, LocalKart, Farmer Marketplace, UltimateHealth, RailSync, MergeShip and Termux, every one linked to GitHub.",
+    markdown: OSS,
   },
 };
 

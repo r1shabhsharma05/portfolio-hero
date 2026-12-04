@@ -99,6 +99,7 @@ const STYLES = `
 const NAV = `<nav>
       <a href="/">Home</a><a href="/about">About</a><a href="/contact">Contact</a>
       <a href="/projects">Build</a><a href="/brands">Brand</a><a href="/learn">Learn</a>
+      <a href="/oss">OSS</a>
       <a href="/developers">Developers</a>
       <a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a>
     </nav>`;
@@ -212,6 +213,7 @@ ${renderMarkdown(fill(PAGES["/"].markdown))}
       <p><a href="/about">About</a> · <a href="/contact">Contact</a> ·
          <a href="/developers">Developers</a> · <a href="/projects">Build</a> ·
          <a href="/brands">Brand</a> · <a href="/learn">Learn</a> ·
+         <a href="/oss">OSS</a> ·
          <a href="/privacy">Privacy</a> · <a href="/llms.txt">llms.txt</a></p>
     </div>
     <script>

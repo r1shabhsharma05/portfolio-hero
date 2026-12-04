@@ -12,6 +12,7 @@ export const WORLD_SCENES = {
   build: { scene: "/build-sky.webp", name: "Build" },
   brand: { scene: "/brand-seascape.webp", name: "Brand" },
   learn: { scene: "/build-sky.webp", name: "Learn" },
+  oss: { scene: "/build-sky.webp", name: "OSS" },
 } as const;
 export type WorldId = keyof typeof WORLD_SCENES;
 export const WORLD_SCENE = WORLD_SCENES.build.scene;

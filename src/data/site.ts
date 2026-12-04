@@ -133,7 +133,145 @@ export const NAV_WORLDS = [
   { id: "build", label: "Build", color: "#2F55FF", text: "#ffffff", href: "/projects" },
   { id: "brand", label: "Brand", color: "#EF3B2D", text: "#ffffff", href: "/brands" },
   { id: "learn", label: "Learn", color: "#FFC81A", text: "#111111", href: "/learn" },
+  { id: "oss", label: "OSS", color: "#16A34A", text: "#ffffff", href: "/oss" },
 ] as const;
+
+/** Open-source contributions — every merged PR to someone else's repo,
+ *  grouped by repository. Verified live from the GitHub search API
+ *  (author:r1shabhsharma05 type:pr is:merged -user:r1shabhsharma05),
+ *  5 Dec 2026: 48 merged across 7 repos. Titles are the PR titles verbatim;
+ *  the list is a snapshot — the live counts come from useLiveStats. */
+export interface OssPr {
+  number: number;
+  title: string;
+  url: string;
+}
+
+export interface OssRepo {
+  repo: string;
+  url: string;
+  blurb: string;
+  prs: OssPr[];
+}
+
+const pr = (repo: string, number: number, title: string): OssPr => ({
+  number,
+  title,
+  url: `https://github.com/${repo}/pull/${number}`,
+});
+
+export const OSS_REPOS: OssRepo[] = [
+  {
+    repo: "Aman-tech1011/LocalKart",
+    url: "https://github.com/Aman-tech1011/LocalKart",
+    blurb: "Campus marketplace — real-time chat, read receipts, pagination, photo sharing, rate limits, monitoring.",
+    prs: [
+      pr("Aman-tech1011/LocalKart", 19, "add typescript typecheck tooling and typed api contracts (frontend only)"),
+      pr("Aman-tech1011/LocalKart", 18, "add sentry error reporting (backend + frontend), env-gated"),
+      pr("Aman-tech1011/LocalKart", 17, "improve lighthouse scores with lazy routes and non-blocking fonts"),
+      pr("Aman-tech1011/LocalKart", 16, "add render keepalive ping every 10 minutes"),
+      pr("Aman-tech1011/LocalKart", 15, "add k6 + socket.io load tests with local and live baselines"),
+      pr("Aman-tech1011/LocalKart", 14, "use upstash redis for chat rate limit and listings cache"),
+      pr("Aman-tech1011/LocalKart", 13, "chore: pin node >=22.12.0 in package.json engines"),
+      pr("Aman-tech1011/LocalKart", 12, "feat: limit messages to 30 a minute per user"),
+      pr("Aman-tech1011/LocalKart", 11, "block and report users in chat"),
+      pr("Aman-tech1011/LocalKart", 10, "feat: email alert for offline receiver on first unread message"),
+      pr("Aman-tech1011/LocalKart", 9, "feat: share photos in chat"),
+      pr("Aman-tech1011/LocalKart", 8, "feat: paginate chat messages with load older"),
+      pr("Aman-tech1011/LocalKart", 7, "feat: unread message badge in navbar"),
+      pr("Aman-tech1011/LocalKart", 6, "feat: read receipts for chat"),
+      pr("Aman-tech1011/LocalKart", 5, "feat: real-time chat with Socket.io"),
+      pr("Aman-tech1011/LocalKart", 4, "Bring main up to date: photo adjuster, auth redesign, Brevo email + signup fixes"),
+      pr("Aman-tech1011/LocalKart", 3, "Neon lamp login + V4 OTP, Brevo email delivery, and auth fixes"),
+      pr("Aman-tech1011/LocalKart", 2, "Connect MongoDB Atlas, deploy live, and refresh README"),
+      pr("Aman-tech1011/LocalKart", 1, "Sync local feat/atlas-connect-run: merge origin/main"),
+    ],
+  },
+  {
+    repo: "Lord-Masc/Farmer-Market-Place",
+    url: "https://github.com/Lord-Masc/Farmer-Market-Place",
+    blurb: "Farmer-first trading — security hardening, PWA, search and filters, fair-price alerts, e2e order flow.",
+    prs: [
+      pr("Lord-Masc/Farmer-Market-Place", 11, "fix ci duplication provider adapters"),
+      pr("Lord-Masc/Farmer-Market-Place", 10, "security round 2: atomic suspend rpc, median unit fix, monitoring doc"),
+      pr("Lord-Masc/Farmer-Market-Place", 9, "add pwa icons and product search filter sort"),
+      pr("Lord-Masc/Farmer-Market-Place", 8, "add fairprice alert delivery and admin cost params page"),
+      pr("Lord-Masc/Farmer-Market-Place", 7, "update e2e happy path with full order flow"),
+      pr("Lord-Masc/Farmer-Market-Place", 6, "add groq brevo httpsms adapters"),
+      pr("Lord-Masc/Farmer-Market-Place", 5, "Transform Farmer Marketplace into a farmer-first, transparent, AI-assisted agricultural trading ecosystem"),
+      pr("Lord-Masc/Farmer-Market-Place", 4, "upgrade project to top"),
+      pr("Lord-Masc/Farmer-Market-Place", 3, "update"),
+      pr("Lord-Masc/Farmer-Market-Place", 2, "uodate the project"),
+    ],
+  },
+  {
+    repo: "jenkinsci/batch-control-plugin",
+    url: "https://github.com/jenkinsci/batch-control-plugin",
+    blurb: "Jenkins plugin — e2e test reliability, Windows test runs, permission states, confirmation flows.",
+    prs: [
+      pr("jenkinsci/batch-control-plugin", 178, "test: wait for the credentials list to fill before picking it (#173)"),
+      pr("jenkinsci/batch-control-plugin", 148, "test: assert role-strategy browser saves and permission states (#124)"),
+      pr("jenkinsci/batch-control-plugin", 112, "Stop quick pushes losing Windows test runs; retry transient Maven resolution failures"),
+      pr("jenkinsci/batch-control-plugin", 105, "test(e2e): record pageerror stack trace and page URL in the shared driver"),
+      pr("jenkinsci/batch-control-plugin", 102, "Ask for confirmation before rejecting a run request"),
+      pr("jenkinsci/batch-control-plugin", 101, "Use the Jenkins tooltip instead of the browser title on id links"),
+    ],
+  },
+  {
+    repo: "SB2318/UltimateHealth",
+    url: "https://github.com/SB2318/UltimateHealth",
+    blurb: "Public health platform — WCAG AAA high-contrast theme, health resources directory, TypeScript fixes.",
+    prs: [
+      pr("SB2318/UltimateHealth", 2543, "feat(web): integrate public health resources directory and ad-slot fallback"),
+      pr("SB2318/UltimateHealth", 2542, "feat: add high-contrast theme tier (WCAG AAA)"),
+      pr("SB2318/UltimateHealth", 2433, "fix: resolve TypeScript typecheck failure and npm peer dep conflict"),
+      pr("SB2318/UltimateHealth", 2411, "fix(web): remove unnecessary emojis, restore landing server component, and integrate language switcher (#2291)"),
+    ],
+  },
+  {
+    repo: "Arpita2919/RailSync",
+    url: "https://github.com/Arpita2919/RailSync",
+    blurb: "AI railway planning — timetable panel, backend, frontend integration.",
+    prs: [
+      pr("Arpita2919/RailSync", 6, "feat(frontend): add Train Timetable panel with Day/Weekly switching"),
+      pr("Arpita2919/RailSync", 5, "testing"),
+      pr("Arpita2919/RailSync", 3, "Frontend integrated"),
+      pr("Arpita2919/RailSync", 1, "feat(backend): add complete RailSync 2.0 backend implementation"),
+    ],
+  },
+  {
+    repo: "Coder-s-OG-s/MergeShip",
+    url: "https://github.com/Coder-s-OG-s/MergeShip",
+    blurb: "OSS contribution platform — AI detection panel, PR stats, leaderboard, audit.",
+    prs: [
+      pr("Coder-s-OG-s/MergeShip", 741, "feat: implement AI Detection Breakdown Panel"),
+      pr("Coder-s-OG-s/MergeShip", 740, "fix(profile): display open pull requests as PR OPENED in contribution timeline"),
+      pr("Coder-s-OG-s/MergeShip", 739, "feat(dashboard): add PR stats, tier-scoped leaderboard, and unit tests (#287)"),
+      pr("Coder-s-OG-s/MergeShip", 738, "feat(audit): populate yearlyContributions from contribution calendar"),
+    ],
+  },
+  {
+    repo: "termux/termux-packages",
+    url: "https://github.com/termux/termux-packages",
+    blurb: "Termux package — foot terminal version bump.",
+    prs: [
+      pr("termux/termux-packages", 31463, "bump(x11/foot): 1.28.0"),
+    ],
+  },
+];
+
+/** Open PRs to other people's repos (external only — own-repo PRs excluded,
+ *  same scope as the live prsOpen count). Verified from the GitHub search API,
+ *  5 Dec 2026. */
+export const OSS_OPEN_PRS: (OssPr & { repo: string })[] = [
+  { repo: "langgenius/dify", ...pr("langgenius/dify", 47428, "fix: scope Qdrant delete_by_metadata_field to this dataset's group_id") },
+  { repo: "WordPress/gutenberg", ...pr("WordPress/gutenberg", 85501, "Block supports: Warn when a block uses a reserved attribute name (`style`, `layout`)") },
+  { repo: "WordPress/gutenberg", ...pr("WordPress/gutenberg", 85430, "Code/Preformatted: Stop backtick-to-code transform inside code blocks") },
+  { repo: "WordPress/gutenberg", ...pr("WordPress/gutenberg", 85425, "RichText: Allow format identification by a style property") },
+  { repo: "Arpita2919/RailSync", ...pr("Arpita2919/RailSync", 11, "feat: integrate Supabase Authentication and route authorization") },
+  { repo: "Somil450/spectrax_1", ...pr("Somil450/spectrax_1", 952, "fix: resolve mixed static/dynamic import and remove unused dependencies") },
+  { repo: "tripti-gupta700/open-source-starter-kit", ...pr("tripti-gupta700/open-source-starter-kit", 43, "feat: add multiple DSA and web solutions") },
+];
 
 /** Home Agent view — the 5 personas, prompt builder, endpoints and
  *  "Plug this site into your agent" section. Mirrors the reference's

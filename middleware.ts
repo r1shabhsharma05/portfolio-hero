@@ -26,6 +26,7 @@ export const config = {
     "/projects",
     "/brands",
     "/learn",
+    "/oss",
     "/index.md",
     "/about.md",
     "/contact.md",
@@ -34,6 +35,7 @@ export const config = {
     "/projects.md",
     "/brands.md",
     "/learn.md",
+    "/oss.md",
   ],
 };
 
@@ -46,6 +48,7 @@ const NEGOTIABLE = new Set([
   "/projects",
   "/brands",
   "/learn",
+  "/oss",
 ]);
 
 const VARY = "Accept, User-Agent, Accept-Encoding";

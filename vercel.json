@@ -68,7 +68,7 @@
       ]
     },
     {
-      "source": "/:page(about|contact|privacy|developers|projects|brands|learn)",
+      "source": "/:page(about|contact|privacy|developers|projects|brands|learn|oss)",
       "headers": [
         {
           "key": "Link",
